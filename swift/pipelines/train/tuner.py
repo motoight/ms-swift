@@ -116,8 +116,14 @@ def get_modules_to_save(args, model, task_type=None):
     if 'all-norm' in args.modules_to_save:
         modules_to_save.remove('all-norm')
         modules_to_save += find_norm(model)
-    if task_type and task_type.lower() == 'seq_cls':  # reward_model
-        modules_to_save.append('v_head')
+    if task_type and task_type.lower() in ('seq_cls', 'reranker'):
+        # Patched seq_cls/reranker models use 'score'; reward models keep their native 'v_head'.
+        # Check which classification head actually exists in the model.
+        module_names = {name for name, _ in model.named_modules()}
+        for head_name in ('score', 'v_head'):
+            if any(n == head_name or n.endswith(f'.{head_name}') for n in module_names):
+                modules_to_save.append(head_name)
+                break
     return modules_to_save
 
 
