@@ -41,8 +41,10 @@ def merge_lora(args: ExportArguments, device_map=None, replace_if_exists=False) 
         model, template = prepare_model_template(args)
         logger.info('Merge LoRA...')
         check_tie_word_embeddings(model)
-        Swift.merge_and_unload(model)
-        model = model.model
+        merged = Swift.merge_and_unload(model)
+        # For PeftModel, merge_and_unload() returns the merged PreTrainedModel.
+        # For SwiftModel (in-place), it returns None — fall back to model.model.
+        model = merged if merged is not None else model.model
         logger.info('Saving merged weights...')
 
         save_checkpoint(

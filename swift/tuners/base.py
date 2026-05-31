@@ -725,7 +725,7 @@ class Swift:
         """
         from peft import PeftModel as _PeftModel
         if isinstance(model, _PeftModel):
-            model.merge_and_unload()
+            return model.merge_and_unload()
         elif isinstance(model, SwiftModel):
             from swift.tuners import LoRA, LoRAConfig
             adapter_name = kwargs.get('adapter_name', None)
